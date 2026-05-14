@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3"><i class="fas fa-boxes me-2"></i>Listado de Encomiendas</h2>
+    <a href="/envios/nuevo/" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Nuevo Envío
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Remitente</th>
+                        <th>Destinatario</th>
+                        <th>Ruta</th>
+                        <th>Estado</th>
+                        <th>Fecha Reg.</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encomienda in encomiendas %}
+                    <tr>
+                        <td class="fw-bold">{{ encomienda.codigo }}</td>
+                        <td>{{ encomienda.remitente.nombre_completo }}</td>
+                        <td>{{ encomienda.destinatario.nombre_completo }}</td>
+                        <td>{{ encomienda.ruta.origen }} - {{ encomienda.ruta.destino }}</td>
+                        <td>
+                            {% if encomienda.estado == 'PE' %}
+                                <span class="badge bg-warning text-dark">Pendiente</span>
+                            {% elif encomienda.estado == 'TR' %}
+                                <span class="badge bg-info">En Tránsito</span>
+                            {% elif encomienda.estado == 'EN' %}
+                                <span class="badge bg-success">Entregado</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ encomienda.get_estado_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ encomienda.fecha_registro|date:"d/m/Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'encomienda_detalle' encomienda.id %}" class="btn btn-primary" title="Ver detalle"><i class="fas fa-eye"></i></a>
+                                <a href="#" class="btn btn-warning" title="Editar"><i class="fas fa-edit"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No hay encomiendas registradas aún.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Navegación de páginas" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if encomiendas.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">&laquo; Primera</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ encomiendas.previous_page_number }}">Anterior</a>
+            </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+            <span class="page-link text-dark fw-bold">
+                Página {{ encomiendas.number }} de {{ encomiendas.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if encomiendas.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ encomiendas.next_page_number }}">Siguiente</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ encomiendas.paginator.num_pages }}">Última &raquo;</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+    </div>
+</div>
+{% endblock %}

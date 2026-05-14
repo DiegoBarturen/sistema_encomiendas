@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📦 Lote Temporal de Encomiendas</h2>
+        <a href="{% url 'encomienda_create' %}" class="btn btn-outline-primary">+ Agregar otra encomienda</a>
+    </div>
+
+    {% if lote %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Remitente</th>
+                        <th>Destinatario</th>
+                        <th>Ruta</th>
+                        <th>Peso (kg)</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, encomienda in lote.items %}
+                    <tr>
+                        <td>{{ encomienda.remitente_nombre }}</td>
+                        <td>{{ encomienda.destinatario_nombre }}</td>
+                        <td>{{ encomienda.ruta_nombre }}</td>
+                        <td>{{ encomienda.peso_kg }}</td>
+                        <td class="text-center">
+                            <a href="{% url 'quitar_del_lote' key %}" class="btn btn-danger btn-sm">🗑️ Quitar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-end mt-4">
+            <a href="{% url 'confirmar_lote' %}" class="btn btn-success btn-lg">✅ Confirmar y Guardar Lote Completo</a>
+            </button>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <h4>No hay encomiendas en el lote temporal</h4>
+            <p>Empieza registrando una nueva encomienda para verla aquí.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

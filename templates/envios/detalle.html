@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Detalle de Encomienda #{{ encomienda.codigo }}</h4>
+                </div>
+                <div class="card-body">
+                    <p><strong>Remitente:</strong> {{ encomienda.remitente }}</p>
+                    <p><strong>Destinatario:</strong> {{ encomienda.destinatario }}</p>
+                    <p><strong>Ruta:</strong> {{ encomienda.ruta }}</p>
+                    <p><strong>Estado:</strong> <span class="badge bg-warning text-dark">Pendiente</span></p>
+                    <hr>
+                    <h5>Descripción:</h5>
+                    <p>{{ encomienda.descripcion|default:"Sin descripción" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {% if recientes %}
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Consultas Recientes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for r in recientes %}
+                        <a href="{% url 'encomienda_detalle' r.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ r.codigo }}</h6>
+                            </div>
+                            <small class="text-muted">{{ r.remitente.nombres }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
