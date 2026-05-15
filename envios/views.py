@@ -12,6 +12,13 @@ from .models import Encomienda, Empleado, Cliente, Ruta
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404
 import uuid
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .models import Encomienda
+from config.choices import EstadoEnvio
+from .serializers import EncomiendaSerializer
+from rest_framework.permissions import IsAuthenticated
 
 @login_required(login_url='/cuentas/login/')
 def lista_encomiendas(request):
@@ -140,3 +147,24 @@ def encomienda_detalle(request, pk):
         'recientes': recientes
     }
     return render(request, 'envios/detalle.html', context)
+
+class EncomiendaViewSet(viewsets.ModelViewSet):
+    queryset = Encomienda.objects.all()
+    serializer_class = EncomiendaSerializer
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['get'])
+    def en_transito(self, request):
+        """
+        Endpoint: GET /api/v1/encomiendas/en_transito/
+        """
+        encomiendas = self.get_queryset().filter(estado=EstadoEnvio.EN_TRANSITO)
+        
+        # Lógica de paginación de DRF
+        page = self.paginate_queryset(encomiendas)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+            
+        serializer = self.get_serializer(encomiendas, many=True)
+        return Response(serializer.data)
